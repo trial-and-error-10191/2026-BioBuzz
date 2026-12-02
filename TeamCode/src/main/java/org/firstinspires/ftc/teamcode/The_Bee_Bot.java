@@ -90,7 +90,7 @@ public class The_Bee_Bot extends LinearOpMode {
         telemetry.addData("Status", "Initialized");
         telemetry.update();
 
-        // There's a zombie on your lawn
+        // There's a zombie on your lawn ;D
 
         int i_hate_honey_bees_tbh = 0;
 
