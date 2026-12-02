@@ -157,7 +157,7 @@ public class BallDifferentiateColor {
     public void ballRecord() {
         if (shortestDist < ballDistInchPollen && !blobsYellow.isEmpty()) {
             shortestDist = ballDistInchPollen;
-            ballTrackTimer -= System.nanoTime();
+            ballTrackTimer = System.nanoTime() - ballTrackTimer;
         }
         telemetry.addData("shortest dist", shortestDist);
         telemetry.addData("ball tracking timer", ballTrackTimer);

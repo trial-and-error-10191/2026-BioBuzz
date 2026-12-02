@@ -137,7 +137,8 @@ public class DriveTrainMecanum {
         double max;
 
         // All code below this comment normalizes the values so no wheel power exceeds 100%.
-        max = Math.max(Math.abs(leftFrontPower), Math.abs(rightFrontPower));
+        max = Math.abs(leftFrontPower);
+        max = Math.max(max, Math.abs(rightFrontPower));
         max = Math.max(max, Math.abs(leftBackPower));
         max = Math.max(max, Math.abs(rightBackPower));
 

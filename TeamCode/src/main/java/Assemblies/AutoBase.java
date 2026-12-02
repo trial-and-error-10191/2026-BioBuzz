@@ -54,7 +54,7 @@ public class AutoBase {
         while (robot.ballDiff.ballAmount < 4) {
             ballFindUpdate(robot.ballDiff);
             Wait(2);
-            closestBallCheck(robot, nectarRedFind, pollenOnly);
+            ballLocatePollen(robot, nectarRedFind, pollenOnly);
             pollenDriveTo(robot, nectarRedFind, pollenOnly);
             nectarDriveTo(robot);
         }
