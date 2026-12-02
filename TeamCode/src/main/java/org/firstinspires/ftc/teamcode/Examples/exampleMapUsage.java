@@ -12,7 +12,7 @@ import org.firstinspires.ftc.teamcode.Map.MecanumMap;
 
 public class exampleMapUsage extends LinearOpMode {
 
-    MecanumMap myMap = new MecanumMap();
+    MecanumMap myMap = new MecanumMap(new MecanumMap.MecanumMapConfig());
 
     @Override
     public void runOpMode() throws InterruptedException {
