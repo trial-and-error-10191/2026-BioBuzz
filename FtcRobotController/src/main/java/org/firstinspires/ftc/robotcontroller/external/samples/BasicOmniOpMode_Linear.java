@@ -181,7 +181,7 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
 
 
             if(yPressCounter%2 == 1){
-                outtakePower = -1.0;
+                outtakePower = -0.5;
             }
             else{
                 outtakePower = 0.0;
