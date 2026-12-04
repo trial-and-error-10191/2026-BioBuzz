@@ -159,9 +159,9 @@ public class BallDifferentiateColor {
             shortestDist = ballDistInchPollen;
             ballTrackTimer = System.nanoTime() - ballTrackTimer;
         }
-        telemetry.addData("shortest dist", shortestDist);
-        telemetry.addData("ball tracking timer", ballTrackTimer);
-        telemetry.update();
+//        telemetry.addData("shortest dist", shortestDist);
+//        telemetry.addData("ball tracking timer", ballTrackTimer);
+//        telemetry.update();
     }
 
     public void ballCount(boolean nectarRedFind, boolean pollenOnly) {
@@ -175,11 +175,11 @@ public class BallDifferentiateColor {
             desiredBlobs = blobsBlue;
         }
         ballDist();
-        if (ballDistInchPollen <= 40 && !desiredBlobs.isEmpty()) {
+        if (ballDistInchPollen <= 45 && !desiredBlobs.isEmpty()) {
             lastBallDist = ballDistInchPollen;
 //            telemetry.addData("A", "");
         }
-        if (lastBallDist > ballDistInchPollen && ballDistInchPollen <= 35 && waitDetermine == 0) {
+        if (lastBallDist > ballDistInchPollen && ballDistInchPollen <= 40 && waitDetermine == 0) {
             ballAmount++;
             lastBallDist = 0;
             waitDetermine = 1;

@@ -30,6 +30,10 @@ public class AutoBase {
         while (System.nanoTime() - start < time * 1E9) {
             robot.driveTrain.setPower();
             robot.ballDiff.ballCount(nectarRedFind, pollenOnly);
+//            telemetry.addData("lf power", robot.driveTrain.leftFrontPower);
+//            telemetry.addData("lb power", robot.driveTrain.leftBackPower);
+//            telemetry.addData("rf power", robot.driveTrain.rightFrontPower);
+//            telemetry.addData("rb power", robot.driveTrain.rightBackPower);
             telemetry.addData("Pollen Dist", robot.ballDiff.ballDistInchPollen);
             telemetry.update();
         }
@@ -53,7 +57,6 @@ public class AutoBase {
     public void closeBallTarget(Robot robot, boolean nectarRedFind, boolean pollenOnly) {
         while (robot.ballDiff.ballAmount < 4) {
             ballFindUpdate(robot.ballDiff);
-            Wait(2);
             ballLocatePollen(robot, nectarRedFind, pollenOnly);
             pollenDriveTo(robot, nectarRedFind, pollenOnly);
             nectarDriveTo(robot);
@@ -83,7 +86,7 @@ public class AutoBase {
             for (ColorBlobLocatorProcessor.Blob b : robot.ballDiff.blobsYellow) {
                 Circle circleFit = b.getCircle();
                 if (circleFit.getX() <= 200 && circleFit.getX() >= 100 && robot.ballDiff.ballDistInchPollen != 0) {
-                    forwardBallCheck(robot, 0.5, timeSetToDistance(robot.ballDiff), nectarRedFind, pollenOnly);
+                    forwardBallCheck(robot, 0.6, timeSetToDistance(robot.ballDiff), nectarRedFind, pollenOnly);
                     forwardBallCheck(robot, 0, 0.3, nectarRedFind, pollenOnly);
                     robot.ballDiff.ballCount(nectarRedFind, pollenOnly);
                 }
@@ -103,9 +106,9 @@ public class AutoBase {
     }
     public void nectarDriveTo(Robot robot) {
         if (desiredNectarDist < robot.ballDiff.ballDistInchPollen || (robot.ballDiff.blobsYellow.isEmpty() && desiredNectarDist > 0)) {
-            telemetry.addData("in first if statement", "");
+//            telemetry.addData("in first if statement", "");
             for (ColorBlobLocatorProcessor.Blob b : desiredBlobs) {
-                telemetry.addData("In for loop", "");
+//                telemetry.addData("In for loop", "");
                 Circle circleFit = b.getCircle();
                 if (circleFit.getX() <= 200 && circleFit.getX() >= 100 && desiredNectarDist != 0) {
                     robot.driveTrain.drivePowerForward(0.5, timeSetToDistance(robot.ballDiff));
@@ -135,7 +138,6 @@ public class AutoBase {
         if (robot.ballDiff.ballAmount >= 4) {
             turnBallCheck(robot, 0, 30, nectarRedFind, pollenOnly);
             robot.ballDiff.ballAmount = 0;
-            telemetry.addData("AVVVEENNENENENENEN", "");
         }
         telemetry.addData("Balls intaken", robot.ballDiff.ballAmount);
         telemetry.update();
