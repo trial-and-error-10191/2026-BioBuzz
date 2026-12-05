@@ -73,7 +73,7 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
     private DcMotor backLeftDrive = null;
     private DcMotor frontRightDrive = null;
     private DcMotor backRightDrive = null;
-    private DcMotor outtake = null;
+    private DcMotor outtake_wheels = null;
 
     private DcMotor intake = null;
 
@@ -86,8 +86,8 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
         backLeftDrive = hardwareMap.get(DcMotor.class, "back_left_drive");
         frontRightDrive = hardwareMap.get(DcMotor.class, "front_right_drive");
         backRightDrive = hardwareMap.get(DcMotor.class, "back_right_drive");
-        outtake = hardwareMap.get(DcMotor.class, "outtake_wheel");
-        intake = hardwareMap.get(DcMotor.class, "spinny_intake");
+        outtake_wheels = hardwareMap.get(DcMotor.class, "outtake_wheels");
+        intake = hardwareMap.get(DcMotor.class, "intake_motor");
 
         // ########################################################################################
         // !!!            IMPORTANT Drive Information. Test your motor directions.            !!!!!
@@ -193,7 +193,7 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
             frontRightDrive.setPower(frontRightPower);
             backLeftDrive.setPower(backLeftPower);
             backRightDrive.setPower(backRightPower);
-            outtake.setPower(outtakePower);
+            outtake_wheels.setPower(outtakePower);
 
             // Show the elapsed game time and wheel power.
             telemetry.addData("Status", "Run Time: " + runtime.toString());
