@@ -28,15 +28,15 @@ public class AutoBase {
         start = System.nanoTime();
         // keep looping while we are still active, and BOTH motors are running.
         while (System.nanoTime() - start < time * 1E9) {
-            robot.driveTrain.setPower();
+            robot.driveTrain.setPower(false);
             robot.ballDiff.ballCount(nectarRedFind, pollenOnly);
-//            telemetry.addData("lf power", robot.driveTrain.leftFrontPower);
-//            telemetry.addData("lb power", robot.driveTrain.leftBackPower);
-//            telemetry.addData("rf power", robot.driveTrain.rightFrontPower);
-//            telemetry.addData("rb power", robot.driveTrain.rightBackPower);
             telemetry.addData("Pollen Dist", robot.ballDiff.ballDistInchPollen);
             telemetry.update();
+            if (robot.ballDiff.blobsYellow.isEmpty()) {
+                break;
+            }
         }
+        robot.driveTrain.setPower(true);
     }
 
     public void turnBallCheck(Robot robot, double driveSpeed, double time, boolean nectarRedFind, boolean pollenOnly) {
@@ -47,12 +47,13 @@ public class AutoBase {
         start = System.nanoTime();
         // keep looping while we are still active, and BOTH motors are running.
         while (System.nanoTime() - start < time * 1E9) {
-            robot.driveTrain.setPower();
+            robot.driveTrain.setPower(false);
             robot.ballDiff.ballRecord();
-            if (System.nanoTime() - buffer <= 2E9) {
-                robot.ballDiff.ballCount(nectarRedFind, pollenOnly);
+            if (!robot.ballDiff.blobsYellow.isEmpty()) {
+                break;
             }
         }
+        robot.driveTrain.setPower(true);
     }
     public void closeBallTarget(Robot robot, boolean nectarRedFind, boolean pollenOnly) {
         while (robot.ballDiff.ballAmount < 4) {

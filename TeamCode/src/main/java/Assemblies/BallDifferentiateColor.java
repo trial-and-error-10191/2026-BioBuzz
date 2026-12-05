@@ -22,6 +22,7 @@ public class BallDifferentiateColor {
     int ballAmount = 0;
     long start = System.nanoTime();
     long ballTrackTimer = System.nanoTime();
+    long buffer = System.nanoTime();
     int waitDetermine = 0;
     double shortestDist;
     ColorRange POLLEN_YELLOW = new ColorRange(
@@ -175,32 +176,39 @@ public class BallDifferentiateColor {
             desiredBlobs = blobsBlue;
         }
         ballDist();
-        if (ballDistInchPollen <= 45 && !desiredBlobs.isEmpty()) {
-            lastBallDist = ballDistInchPollen;
-//            telemetry.addData("A", "");
+        if (lastBallDist > 0 && desiredBlobs.isEmpty() && waitDetermine == 0) {
+            ballAmount++;
+            waitDetermine = 1;
+            start = System.nanoTime();
+            telemetry.addData("A", "");
         }
-        if (lastBallDist > ballDistInchPollen && ballDistInchPollen <= 40 && waitDetermine == 0) {
+        else if (lastBallDist > ballDistInchPollen && ballDistInchPollen <= 40 && waitDetermine == 0) {
             ballAmount++;
             lastBallDist = 0;
             waitDetermine = 1;
             start = System.nanoTime();
-//            telemetry.addData("B", "");
-        } else {
+            telemetry.addData("B", "");
+        }
+        if (ballDistInchPollen <= 45 && !desiredBlobs.isEmpty()) {
+            lastBallDist = ballDistInchPollen;
+            telemetry.addData("C", "");
+        }
+        else {
             telemetry.addData("Last Ball Dist", lastBallDist);
             telemetry.addData("Pollen Dist", ballDistInchPollen);
             telemetry.addData("Ball Amount", ballAmount);
+            telemetry.addData("Is Empty?", desiredBlobs.isEmpty());
+            telemetry.addData("Wait Num", waitDetermine);
         }
 
         if (desiredNectarDist < ballDistInchPollen && desiredNectarDist <= 3 || (blobsYellow.isEmpty() && desiredNectarDist > 0)) {
             lastBallDist = desiredNectarDist;
-//            telemetry.addData("C", "");
         }
         if (lastBallDist > desiredNectarDist && desiredNectarDist == 0 && waitDetermine == 0) {
             ballAmount++;
-//            telemetry.addData("D", "");
             waitDetermine = 1;
         }
-        if (System.nanoTime() - start >= 1.7E9) {
+        if (System.nanoTime() - start >= 1.5E9) {
             waitDetermine = 0;
         }
         telemetry.update();

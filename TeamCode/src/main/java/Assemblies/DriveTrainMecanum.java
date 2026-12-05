@@ -151,11 +151,18 @@ public class DriveTrainMecanum {
         }
     }
 
-    public void setPower() {
-        leftFrontDrive.setPower(leftFrontPower);
-        leftBackDrive.setPower(leftBackPower);
-        rightFrontDrive.setPower(rightFrontPower);
-        rightBackDrive.setPower(rightBackPower);
+    public void setPower(boolean stop) {
+        if (stop) {
+            leftFrontDrive.setPower(0);
+            leftBackDrive.setPower(0);
+            rightFrontDrive.setPower(0);
+            rightBackDrive.setPower(0);
+        } else {
+            leftFrontDrive.setPower(leftFrontPower);
+            leftBackDrive.setPower(leftBackPower);
+            rightFrontDrive.setPower(rightFrontPower);
+            rightBackDrive.setPower(rightBackPower);
+        }
     }
 
     public void driveTankForward(double driveSpeed, double time) {
@@ -362,7 +369,7 @@ public class DriveTrainMecanum {
         start = System.nanoTime();
         // keep looping while we are still active, and BOTH motors are running.
         while (System.nanoTime() - start < time * 1E9) {
-            setPower();
+            setPower(false);
         }
     }
 
@@ -374,7 +381,7 @@ public class DriveTrainMecanum {
         start = System.nanoTime();
         // keep looping while we are still active, and BOTH motors are running.
         while (System.nanoTime() - start < time * 1E9) {
-            setPower();
+            setPower(false);
         }
     }
     public void moveRobot(double drive, double turn) {
