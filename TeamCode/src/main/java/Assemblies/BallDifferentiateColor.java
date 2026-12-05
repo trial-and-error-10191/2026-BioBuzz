@@ -22,7 +22,6 @@ public class BallDifferentiateColor {
     int ballAmount = 0;
     long start = System.nanoTime();
     long ballTrackTimer = System.nanoTime();
-    long buffer = System.nanoTime();
     int waitDetermine = 0;
     double shortestDist;
     ColorRange POLLEN_YELLOW = new ColorRange(
@@ -151,7 +150,7 @@ public class BallDifferentiateColor {
         }
         for (ColorBlobLocatorProcessor.Blob b : blobsYellow) {
             Circle circleFit = b.getCircle();
-            ballDistInchPollen = Math.pow(Math.E, -0.0346 * circleFit.getRadius()) * 91;
+            ballDistInchPollen = Math.pow(Math.E, -0.0346 * Math.max(circleFit.getRadius(), circleFit.getRadius())) * 91;
         }
     }
 
@@ -160,9 +159,9 @@ public class BallDifferentiateColor {
             shortestDist = ballDistInchPollen;
             ballTrackTimer = System.nanoTime() - ballTrackTimer;
         }
-//        telemetry.addData("shortest dist", shortestDist);
-//        telemetry.addData("ball tracking timer", ballTrackTimer);
-//        telemetry.update();
+        telemetry.addData("shortest dist", shortestDist);
+        telemetry.addData("ball tracking timer", ballTrackTimer);
+        telemetry.update();
     }
 
     public void ballCount(boolean nectarRedFind, boolean pollenOnly) {

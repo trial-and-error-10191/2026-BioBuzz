@@ -58,7 +58,7 @@ public class AutoBase {
     public void closeBallTarget(Robot robot, boolean nectarRedFind, boolean pollenOnly) {
         while (robot.ballDiff.ballAmount < 4) {
             ballFindUpdate(robot.ballDiff);
-            ballLocatePollen(robot, nectarRedFind, pollenOnly);
+            closestBallCheck(robot, nectarRedFind, pollenOnly);
             pollenDriveTo(robot, nectarRedFind, pollenOnly);
             nectarDriveTo(robot);
         }
@@ -146,9 +146,10 @@ public class AutoBase {
     public void closestBallCheck(Robot robot, boolean nectarRedFind, boolean pollenOnly) {
         robot.ballDiff.waitDetermine = 1;
         loopTimer = System.nanoTime();
-        while ((System.nanoTime() - loopTimer) * 1E-9 <= 2.5) {
-            turnBallCheck(robot, 0.4, 0.5, nectarRedFind, pollenOnly);
-            turnBallCheck(robot, 0, 0.3, nectarRedFind, pollenOnly);
+        while (System.nanoTime() - loopTimer <= 2.5E9) {
+            turnBallCheck(robot, -0.3, 0.1, nectarRedFind, pollenOnly);
+            turnBallCheck(robot, 0, 0.1, nectarRedFind, pollenOnly);
+            ballFindUpdate(robot.ballDiff);
         }
         if (robot.ballDiff.shortestDist != 0) {
             robot.driveTrain.drivePowerTurn(-0.4, Math.abs(robot.ballDiff.ballTrackTimer) * 1E-9);
