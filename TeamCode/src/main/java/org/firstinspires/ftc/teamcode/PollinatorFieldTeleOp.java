@@ -26,7 +26,7 @@ public class PollinatorFieldTeleOp extends LinearOpMode {
     private Servo pollenBlocker = null;
     long start = System.nanoTime();
     static final double MAX_POS     =  1.0;     // Maximum rotational position
-    static final double MIN_POS     =  0.6;     // Minimum rotational position
+    static final double MIN_POS     =  0.3;     // Minimum rotational position
     private IMU imu = null;
     double angles = 0;
 
@@ -146,15 +146,15 @@ public class PollinatorFieldTeleOp extends LinearOpMode {
 
 
             if(yPressCounter%2 == 1){
-                outtakePower = -0.5;
-                start = System.nanoTime();
-                if (System.nanoTime() - start >= 2E9) {
-                    pollenBlocker.setPosition(MAX_POS);
+                outtakePower = -0.55;
+                if (System.nanoTime() - start >= 3E9) {
+                    pollenBlocker.setPosition(MIN_POS);
                 }
             }
             else{
                 outtakePower = 0.0;
-                pollenBlocker.setPosition(MIN_POS);
+                pollenBlocker.setPosition(MAX_POS);
+                start = System.nanoTime();
             }
 
 

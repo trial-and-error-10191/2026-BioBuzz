@@ -185,8 +185,8 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
 
 
             if(yPressCounter%2 == 1) {
-                outtakePower = -0.5;
-                if (System.nanoTime() - start >= 2E9) {
+                outtakePower = -0.55;
+                if (System.nanoTime() - start >= 3E9) {
                     pollenBlocker.setPosition(MIN_POS);
                 }
             }
