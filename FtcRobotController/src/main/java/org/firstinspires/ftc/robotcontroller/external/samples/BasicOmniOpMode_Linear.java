@@ -29,11 +29,10 @@
 
 package org.firstinspires.ftc.robotcontroller.external.samples;
 
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 /*
@@ -73,9 +72,13 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
     private DcMotor backLeftDrive = null;
     private DcMotor frontRightDrive = null;
     private DcMotor backRightDrive = null;
-    private DcMotor outtake = null;
+    private DcMotor outtake_wheels = null;
 
     private DcMotor intake = null;
+    private Servo pollenBlocker = null;
+    long start = System.nanoTime();
+    static final double MAX_POS     =  1.0;     // Maximum rotational position
+    static final double MIN_POS     =  0.3;     // Minimum rotational position, the pollen blocker's 0-0.3 positions stay in the same position
 
     @Override
     public void runOpMode() {
@@ -86,8 +89,9 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
         backLeftDrive = hardwareMap.get(DcMotor.class, "back_left_drive");
         frontRightDrive = hardwareMap.get(DcMotor.class, "front_right_drive");
         backRightDrive = hardwareMap.get(DcMotor.class, "back_right_drive");
-        outtake = hardwareMap.get(DcMotor.class, "outtake_wheel");
-        intake = hardwareMap.get(DcMotor.class, "spinny_intake");
+        outtake_wheels = hardwareMap.get(DcMotor.class, "outtake_wheels");
+        intake = hardwareMap.get(DcMotor.class, "intake_motor");
+        pollenBlocker = hardwareMap.get(Servo.class, "pollen_blocker");
 
         // ########################################################################################
         // !!!            IMPORTANT Drive Information. Test your motor directions.            !!!!!
@@ -144,7 +148,7 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
             }
             if (Math.abs(-gamepad1.right_stick_x) < dead_zone) {
                 yaw = 0;
-           }
+            }
 
             // Normalize the values so no wheel power exceeds 100%
             // This ensures that the robot maintains the desired motion.
@@ -175,16 +179,21 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
             frontRightPower = gamepad1.y ? 1.0 : 0.0;  // Y gamepad
             backRightPower  = gamepad1.b ? 1.0 : 0.0;  // B gamepad
             */
-            if(gamepad1.yWasPressed()){
+            if(gamepad1.yWasPressed()) {
                 yPressCounter ++;
             }
 
 
-            if(yPressCounter%2 == 1){
+            if(yPressCounter%2 == 1) {
                 outtakePower = -0.5;
+                if (System.nanoTime() - start >= 2E9) {
+                    pollenBlocker.setPosition(MIN_POS);
+                }
             }
-            else{
+            else {
                 outtakePower = 0.0;
+                pollenBlocker.setPosition(MAX_POS);
+                start = System.nanoTime();
             }
 
 
@@ -193,7 +202,7 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
             frontRightDrive.setPower(frontRightPower);
             backLeftDrive.setPower(backLeftPower);
             backRightDrive.setPower(backRightPower);
-            outtake.setPower(outtakePower);
+            outtake_wheels.setPower(outtakePower);
 
             // Show the elapsed game time and wheel power.
             telemetry.addData("Status", "Run Time: " + runtime.toString());
