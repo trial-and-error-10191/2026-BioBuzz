@@ -13,13 +13,13 @@ public class ServoTest extends LinearOpMode {
         waitForStart();
         while (opModeIsActive()) {
             if (gamepad1.x && pollenBlocker.getPosition() != 1.0) {
-                if (System.nanoTime() - start >= 5E9) {
+                if (System.nanoTime() - start >= 5E8) {
                     pollenBlocker.setPosition(pollenBlocker.getPosition() + 0.1);
                     start = System.nanoTime();
                 }
             }
             if (gamepad1.b && pollenBlocker.getPosition() != 0) {
-                if (System.nanoTime() - start >= 5E9) {
+                if (System.nanoTime() - start >= 5E8) {
                     pollenBlocker.setPosition(pollenBlocker.getPosition() - 0.1);
                     start = System.nanoTime();
                 }
