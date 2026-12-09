@@ -25,8 +25,8 @@ public class PollinatorFieldTeleOp extends LinearOpMode {
     private DcMotor intake = null;
     private Servo pollenBlocker = null;
     long start = System.nanoTime();
-    static final double MAX_POS     =  0.9;     // Maximum rotational position
-    static final double MIN_POS     =  0.1;     // Minimum rotational position
+    static final double MAX_POS     =  0.7;     // Maximum rotational position, opened position
+    static final double MIN_POS     =  0.9;     // Minimum rotational position, closed position
     private IMU imu = null;
     double angles = 0;
 
@@ -146,7 +146,7 @@ public class PollinatorFieldTeleOp extends LinearOpMode {
 
 
             if(yPressCounter%2 == 1){
-                outtakePower = -0.55;
+                outtakePower = -0.525;
                 if (System.nanoTime() - start >= 3E9) {
                     pollenBlocker.setPosition(MIN_POS);
                 }
@@ -182,6 +182,9 @@ public class PollinatorFieldTeleOp extends LinearOpMode {
             }
             else{
                 spinnyPower = 0.0;
+            }
+            if (gamepad1.left_trigger_pressed) {
+                spinnyPower = -1.0; // Makes the robot spit whatever is in its container while the left trigger is held
             }
             intake.setPower(spinnyPower);
         }

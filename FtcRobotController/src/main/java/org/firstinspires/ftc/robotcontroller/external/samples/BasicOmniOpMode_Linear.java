@@ -77,8 +77,8 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
     private DcMotor intake = null;
     private Servo pollenBlocker = null;
     long start = System.nanoTime();
-    static final double MAX_POS     =  1.0;     // Maximum rotational position
-    static final double MIN_POS     =  0.3;     // Minimum rotational position, the pollen blocker's 0-0.3 positions stay in the same position
+    static final double MAX_POS     =  0.7;     // Maximum rotational position
+    static final double MIN_POS     =  0.9;     // Minimum rotational position, the pollen blocker's 0-0.3 positions stay in the same position
 
     @Override
     public void runOpMode() {
@@ -219,6 +219,9 @@ public class BasicOmniOpMode_Linear extends LinearOpMode {
             }
             else{
                 spinnyPower = 0.0;
+            }
+            if (gamepad1.left_trigger_pressed) {
+                spinnyPower = -1.0; // Makes the robot spit whatever is in its container while the left trigger is held
             }
             intake.setPower(spinnyPower);
 
