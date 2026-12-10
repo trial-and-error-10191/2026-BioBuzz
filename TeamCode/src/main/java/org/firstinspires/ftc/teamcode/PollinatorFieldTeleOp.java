@@ -29,6 +29,8 @@ public class PollinatorFieldTeleOp extends LinearOpMode {
     static final double MIN_POS     =  0.9;     // Minimum rotational position, closed position
     private IMU imu = null;
     double angles = 0;
+    int intakePowerDecide = 0;
+    double spinnyPower = 0;
 
     @Override
     public void runOpMode() {
@@ -98,8 +100,6 @@ public class PollinatorFieldTeleOp extends LinearOpMode {
 
 
             double max;
-
-            double spinnyPower;
             double outtakePower;
 
             double deadzone = 0.25;
@@ -144,6 +144,14 @@ public class PollinatorFieldTeleOp extends LinearOpMode {
                 yPressCounter ++;
             }
 
+            // Show the elapsed game time and wheel power.
+            telemetry.addData("Status", "Run Time: " + runtime.toString());
+            telemetry.addData("Front left/Right", "%4.2f, %4.2f", leftFrontPower, rightFrontPower);
+            telemetry.addData("Back  left/Right", "%4.2f, %4.2f", leftBackPower, rightBackPower);
+
+            if(gamepad1.aWasPressed()){
+                aPressCounter++;
+            }
 
             if(yPressCounter%2 == 1){
                 outtakePower = -0.525;
@@ -156,36 +164,29 @@ public class PollinatorFieldTeleOp extends LinearOpMode {
                 pollenBlocker.setPosition(MAX_POS);
                 start = System.nanoTime();
             }
-
-
             // Send calculated power to wheels
             double sensitivity = 0.65;
-            // The next four lines gives the calculated power to each motor.
+            // The next four lines gives the calculated power to each part.
             frontLeftDrive.setPower(leftFrontPower * sensitivity);
             frontRightDrive.setPower(rightFrontPower * sensitivity);
             backLeftDrive.setPower(leftBackPower * sensitivity);
             backRightDrive.setPower(rightBackPower * sensitivity);
-            outtake_wheels.setPower(outtakePower);
 
-            // Show the elapsed game time and wheel power.
-            telemetry.addData("Status", "Run Time: " + runtime.toString());
-            telemetry.addData("Front left/Right", "%4.2f, %4.2f", leftFrontPower, rightFrontPower);
-            telemetry.addData("Back  left/Right", "%4.2f, %4.2f", leftBackPower, rightBackPower);
+            if (gamepad1.left_trigger >= 0.05){
+                telemetry.addData("A", "");
+                spinnyPower = -1.0; // Makes the robot spit out whenever the right trigger is held
+            }
+            else if (gamepad1.right_trigger >= 0.05 || (outtakePower < 0 && pollenBlocker.getPosition() == MIN_POS)) {
+                telemetry.addData("B", "");
+                spinnyPower = 1.0; // Makes the robot intake whatever is in its container while the left trigger is held
+            }
+            else {
+                telemetry.addData("C", "");
+                spinnyPower = 0;
+            }
+            telemetry.addData("Intake power", spinnyPower);
             telemetry.update();
-
-            if(gamepad1.aWasPressed()){
-                aPressCounter++;
-            }
-
-            if(aPressCounter%2 == 1){
-                spinnyPower = 1.0;
-            }
-            else{
-                spinnyPower = 0.0;
-            }
-            if (gamepad1.left_trigger_pressed) {
-                spinnyPower = -1.0; // Makes the robot spit whatever is in its container while the left trigger is held
-            }
+            outtake_wheels.setPower(outtakePower);
             intake.setPower(spinnyPower);
         }
     }
