@@ -13,14 +13,18 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
 import java.util.HashMap;
 
-abstract class MapBase {
+public abstract class MapBase {
 
     // Tag stuff
     HashMap<Integer, Pose3D> aprilTagMap = new HashMap<Integer, Pose3D>();
     AprilTagProcessor aprilTagProcessor = null;
 
-    // my field position.
-    Pose3D Position = new Pose3D(new Position(), new YawPitchRollAngles(AngleUnit.DEGREES,0,0,0,0));
+    // robot specific stuff
+    robotConfig basicMapConfig;
+
+    MapBase(robotConfig robotConfig) {
+        this.basicMapConfig = robotConfig;
+    }
 
     /**
      * set the initial pose on the field.
@@ -58,11 +62,15 @@ abstract class MapBase {
                 }
             }
         }
+
+
+
         return valid_april_tag_exists;
     }
 
     /**
-     * Update the pose based upon motor movement
+     * Update the pose.
+     * If cannot update from tags, fall onto motor tracking.
      */
     public final void update() {
         if (!updateFromTags()) {
@@ -81,17 +89,37 @@ abstract class MapBase {
             y = i;
             z = i;
         }
+
         Vector3(float x, float y, float z) {
             this.x = x;
             this.y = y;
             this.z = z;
         }
 
-        public Vector3 subtract(Vector3 subtracting_vector) {
-            return new Vector3(x - subtracting_vector.x, y - subtracting_vector.y, z - subtracting_vector.z);
+        public Vector3 subtract(Vector3 subtractingVector) {
+            return new Vector3(x - subtractingVector.x, y - subtractingVector.y, z - subtractingVector.z);
         }
         public Vector3 mul(Vector3 multiplyingVector) {
             return new Vector3(x * multiplyingVector.x, y * multiplyingVector.y, z * multiplyingVector.z);
+        }
+        public Vector3 add(Vector3 addingVector) {
+            return new Vector3(x + addingVector.x, y + addingVector.y, z + addingVector.z);
+        }
+    }
+
+    public static class robotConfig {
+
+        Pose3D cameraPoseFromRobotCenter;
+        Pose3D Position;
+
+        /**
+         * constructor for the configuration class.
+         * @param cameraPoseFromRobotCenter the pose from what is considered the "center" of the robot. be sure to be consistent about the center.
+         * @param startingPosition starting position of the robot on the field, MUST be in the same space as the apriltags.
+         */
+        public robotConfig(Pose3D cameraPoseFromRobotCenter, Pose3D startingPosition) {
+            this.cameraPoseFromRobotCenter = cameraPoseFromRobotCenter;
+            this.Position = startingPosition;
         }
     }
 }

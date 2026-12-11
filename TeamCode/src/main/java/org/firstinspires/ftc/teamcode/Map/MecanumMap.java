@@ -10,11 +10,14 @@ import java.util.HashMap;
 
 public class MecanumMap extends MapBase{
 
-    /**
-     * assign initial motors by name
-     */
-    public MecanumMap(MecanumMapConfig config) {
+    MecanumMapConfig config;
 
+    /**
+     * construct using both a robot config and a motor config.
+     */
+    public MecanumMap(MecanumMapConfig motorsConfig, robotConfig basicRobotConfig) {
+        super(basicRobotConfig);
+        config = motorsConfig;
     }
 
     @Override
