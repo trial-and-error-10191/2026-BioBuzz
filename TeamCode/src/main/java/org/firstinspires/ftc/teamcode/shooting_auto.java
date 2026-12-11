@@ -34,6 +34,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 /*
@@ -74,6 +75,11 @@ public class shooting_auto extends LinearOpMode {
     static final double     FORWARD_SPEED = 0.3;
     static final double     TURN_SPEED    = 0.5;
 
+    private Servo pollenBlocker = null;
+
+    static final double MIN_POS     =  0.9;
+    static final double MAX_POS     =  0.7;
+
     @Override
     public void runOpMode() {
 
@@ -84,6 +90,7 @@ public class shooting_auto extends LinearOpMode {
         backLeftDrive = hardwareMap.get(DcMotor.class, "back_left_drive");
         outtake_wheels = hardwareMap.get(DcMotor.class, "outtake_wheels");
         intake_motor = hardwareMap.get(DcMotor.class, "intake_motor");
+        pollenBlocker = hardwareMap.get(Servo.class, "pollen_blocker");
 
         // To drive forward, most robots need the motor on one side to be reversed, because the axles point in opposite directions.
         // When run, this OpMode should start both motors driving forward. So adjust these two lines based on your first test drive.
@@ -103,12 +110,21 @@ public class shooting_auto extends LinearOpMode {
         // Step through each leg of the path, ensuring that the OpMode has not been stopped along the way.
 
         // Step 1:  Drive forward for 3 seconds
+
+
+        outtake_wheels.setPower(-0.525);
+        runtime.reset();
+        while (opModeIsActive() && (runtime.seconds() < 3.0)) {
+            telemetry.addData("Path", "Leg 1: %4.1f S Elapsed", runtime.seconds());
+            telemetry.update();
+        }
+
         frontLeftDrive.setPower(FORWARD_SPEED);
         frontRightDrive.setPower(FORWARD_SPEED);
         backRightDrive.setPower(FORWARD_SPEED);
         backLeftDrive.setPower(FORWARD_SPEED);
         runtime.reset();
-        while (opModeIsActive() && (runtime.seconds() < 0.5)) {
+        while (opModeIsActive() && (runtime.seconds() < 0.93)) {
             telemetry.addData("Path", "Leg 1: %4.1f S Elapsed", runtime.seconds());
             telemetry.update();
         }
@@ -118,22 +134,19 @@ public class shooting_auto extends LinearOpMode {
         backRightDrive.setPower(0);
         backLeftDrive.setPower(0);
 
-        //outtake_wheels.setPower(0.5);
-        //runtime.reset();
-        //while (opModeIsActive() && (runtime.seconds() < 3.0)) {
-            //telemetry.addData("Path", "Leg 1: %4.1f S Elapsed", runtime.seconds());
-            //telemetry.update();
-        //}
+        pollenBlocker.setPosition(MIN_POS);
+        intake_motor.setPower(0.5);
+        runtime.reset();
+        while (opModeIsActive() && (runtime.seconds() < 4.0)) {
+            telemetry.addData("Path", "Leg 1: %4.1f S Elapsed", runtime.seconds());
+            telemetry.update();
+        }
 
-        //intake_motor.setPower(0.5);
-        //runtime.reset();
-        //while (opModeIsActive() && (runtime.seconds() < 3.0)) {
-            //telemetry.addData("Path", "Leg 1: %4.1f S Elapsed", runtime.seconds());
-            //telemetry.update();
-       // }
+        outtake_wheels.setPower(0);
+        intake_motor.setPower(0);
+        pollenBlocker.setPosition(MAX_POS);
 
-        //outtake_wheels.setPower(0);
-        //intake_motor.setPower(0);
+
 
 
 
