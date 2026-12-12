@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -24,12 +25,13 @@ public class PollinatorFieldTeleOp extends LinearOpMode {
 
     private DcMotor intake = null;
     private Servo pollenBlocker = null;
-    long start = System.nanoTime();
+    private CRServo pollenPusher = null;
+    private long start = System.nanoTime();
+    private long pollenPushTimer = System.nanoTime();
     static final double MAX_POS     =  0.7;     // Maximum rotational position, opened position
     static final double MIN_POS     =  0.9;     // Minimum rotational position, closed position
     private IMU imu = null;
     double angles = 0;
-    int intakePowerDecide = 0;
     double spinnyPower = 0;
 
     @Override
@@ -44,6 +46,7 @@ public class PollinatorFieldTeleOp extends LinearOpMode {
         outtake_wheels = hardwareMap.get(DcMotor.class, "outtake_wheels");
         intake = hardwareMap.get(DcMotor.class, "intake_motor");
         pollenBlocker = hardwareMap.get(Servo.class, "pollen_blocker");
+        pollenPusher = hardwareMap.get(CRServo.class, "pollen_pusher");
 
         RevHubOrientationOnRobot.LogoFacingDirection logoDirection = RevHubOrientationOnRobot.LogoFacingDirection.RIGHT;
         RevHubOrientationOnRobot.UsbFacingDirection  usbDirection  = RevHubOrientationOnRobot.UsbFacingDirection.UP;
@@ -78,7 +81,8 @@ public class PollinatorFieldTeleOp extends LinearOpMode {
         waitForStart();
         runtime.reset();
 
-        int aPressCounter = 0;
+        int xPressCounter = 0;
+        pollenPusher.setPower(0);
 
         // run until the end of the match (driver presses STOP)
         while (opModeIsActive()) {
@@ -149,8 +153,8 @@ public class PollinatorFieldTeleOp extends LinearOpMode {
             telemetry.addData("Front left/Right", "%4.2f, %4.2f", leftFrontPower, rightFrontPower);
             telemetry.addData("Back  left/Right", "%4.2f, %4.2f", leftBackPower, rightBackPower);
 
-            if(gamepad1.aWasPressed()){
-                aPressCounter++;
+            if(gamepad1.xWasPressed()){
+                xPressCounter++;
             }
 
             if(yPressCounter%2 == 1){
@@ -172,19 +176,41 @@ public class PollinatorFieldTeleOp extends LinearOpMode {
             backLeftDrive.setPower(leftBackPower * sensitivity);
             backRightDrive.setPower(rightBackPower * sensitivity);
 
+            if (pollenPusher.getPower() != 1 && xPressCounter%2 == 1) {
+                if (Math.abs(pollenPushTimer - System.nanoTime()) <= 2E9) {
+                    telemetry.addData("A", "");
+                    pollenPusher.setPower(-1);
+                } else {
+                    telemetry.addData("B", "");
+                    pollenPusher.setPower(0);
+                }
+            } else if (pollenPusher.getPower() != -1 && xPressCounter%2 == 0 && xPressCounter != 0) {
+                if (Math.abs(pollenPushTimer - System.nanoTime()) <= 2E9) {
+                    telemetry.addData("C", "");
+                    pollenPusher.setPower(1);
+                } else {
+                    telemetry.addData("D", "");
+                    pollenPusher.setPower(0);
+                }
+            }
+            if (pollenPusher.getPower() == 0 && gamepad1.x) {
+                pollenPushTimer = System.nanoTime();
+            }
+
             if (gamepad1.left_trigger >= 0.05){
-                telemetry.addData("A", "");
                 spinnyPower = -1.0; // Makes the robot spit out whenever the right trigger is held
             }
             else if (gamepad1.right_trigger >= 0.05 || (outtakePower < 0 && pollenBlocker.getPosition() == MIN_POS)) {
-                telemetry.addData("B", "");
                 spinnyPower = 1.0; // Makes the robot intake whatever is in its container while the left trigger is held
             }
             else {
-                telemetry.addData("C", "");
                 spinnyPower = 0;
             }
+            if (xPressCounter%2 == 1) {
+            }
             telemetry.addData("Intake power", spinnyPower);
+            telemetry.addData("Servo power", pollenPusher.getPower());
+            telemetry.addData("Timer", pollenPushTimer - System.nanoTime());
             telemetry.update();
             outtake_wheels.setPower(outtakePower);
             intake.setPower(spinnyPower);
