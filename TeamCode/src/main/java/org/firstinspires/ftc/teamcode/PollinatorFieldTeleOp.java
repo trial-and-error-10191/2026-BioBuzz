@@ -193,6 +193,9 @@ public class PollinatorFieldTeleOp extends LinearOpMode {
                     pollenPusher.setPower(0);
                 }
             }
+            if (gamepad1.dpad_up) {
+                imu.resetYaw();
+            }
             if (pollenPusher.getPower() == 0 && gamepad1.x) {
                 pollenPushTimer = System.nanoTime();
             }
