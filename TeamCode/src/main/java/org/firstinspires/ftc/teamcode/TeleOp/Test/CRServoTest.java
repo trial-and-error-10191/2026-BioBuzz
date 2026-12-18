@@ -1,10 +1,10 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.TeleOp.Test;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
 
-@TeleOp (name = "CRServo Test", group = "Test")
+@TeleOp (name = "CRServo Test", group = "org/firstinspires/ftc/teamcode/TeleOp/Test")
 public class CRServoTest extends LinearOpMode {
     CRServo pollenPusher = null;
 

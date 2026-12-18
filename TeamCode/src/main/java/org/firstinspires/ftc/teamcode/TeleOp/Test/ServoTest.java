@@ -1,10 +1,10 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.TeleOp.Test;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Servo;
 
-@TeleOp (name = "Pollen Blocker Test", group = "Test")
+@TeleOp (name = "Pollen Blocker Test", group = "org/firstinspires/ftc/teamcode/TeleOp/Test")
 public class ServoTest extends LinearOpMode {
     long start = System.nanoTime();
     Servo pollenBlocker = null;
