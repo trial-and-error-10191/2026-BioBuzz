@@ -76,11 +76,12 @@ public class AprilTagGetPositions {
                 if (aprilTagClusterFilter(clusterDet, desiredChar) == 1) {
                     continue;
                 }
-                distGet = clusterDet.ftcPose.range;
-                bearingGet = clusterDet.ftcPose.bearing;
+                if (clusterDet.metadata != null) {
+                    distGet = clusterDet.ftcPose.range;
+                    bearingGet = clusterDet.ftcPose.bearing;
+                }
                 telemetry.addData("Cluster Amount", clusterDet.percentClusterFound);
                 telemetry.addData("Cluster Range", clusterDet.ftcPose.range);
-                telemetry.addData("Cluster Name", clusterDet.metadata.name);
                 telemetry.update();
             }
         }

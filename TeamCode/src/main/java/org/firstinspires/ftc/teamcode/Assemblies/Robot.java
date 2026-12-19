@@ -16,11 +16,20 @@ public class Robot {
         this.telemetry = telemetry;
     }
     public void driveByAprilTags(char desiredChar) {
-        if (aprilTagGetPos.findDist(camDef.aprilTag, desiredChar) >= 30) {
-            driveTrain.drivePowerForward(1, 0.3);
-        } else if (aprilTagGetPos.findDist(camDef.aprilTag, desiredChar) <= 20) {
-            driveTrain.drivePowerForward(-1, 0.3);
+        double tagDist = aprilTagGetPos.findDist(camDef.aprilTag, desiredChar);
+        double driveSpeed;
+        if (tagDist != 0 && (tagDist >= 70 || tagDist <= 55)) {
+            driveSpeed = -1.02 + 0.0157 * tagDist + 9.29E-37 * Math.pow(tagDist, 2);
+        } else {
+            driveSpeed = 0;
         }
+        if (Math.abs(driveSpeed) < 0.1 && driveSpeed != 0) {
+            driveSpeed = 0.1;
+        }
+        driveTrain.drivePowerForward(driveSpeed, 0.1);
+        telemetry.addData("Drive Speed", driveSpeed);
+        telemetry.addData("Distance", tagDist);
+        telemetry.update();
     }
     public void turnByAprilTags(char desiredChar) {
         if (aprilTagGetPos.findBearing(camDef.aprilTag, desiredChar) > 5) {

@@ -12,6 +12,7 @@ public class driveByAprilTags extends LinearOpMode {
         waitForStart();
         while (opModeIsActive()) {
             robot.turnByAprilTags('B');
+            robot.driveByAprilTags('B');
         }
     }
 }

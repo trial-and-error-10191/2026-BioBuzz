@@ -181,10 +181,10 @@ public class DriveTrain {
     public void drivePowerForward(double driveSpeed, double time) {
 
         // Determine new target position, and pass to motor controller
-        double leftFrontPower = -driveSpeed;
-        double leftBackPower = -driveSpeed;
-        double rightFrontPower = -driveSpeed;
-        double rightBackPower = -driveSpeed;
+        double leftFrontPower = driveSpeed;
+        double leftBackPower = driveSpeed;
+        double rightFrontPower = driveSpeed;
+        double rightBackPower = driveSpeed;
 
 
         double max;
