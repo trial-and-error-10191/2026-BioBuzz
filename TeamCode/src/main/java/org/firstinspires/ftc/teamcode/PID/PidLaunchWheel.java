@@ -21,7 +21,7 @@ public class PidLaunchWheel extends PidController {
         // called to appease PidController constructor
         super(Target, sampleSpeed);
 
-        Motor = HwMap.get(DcMotor.class, "LaunchMotor");
+        Motor = HwMap.get(DcMotor.class, "outtake_wheels");
         Motor.setDirection(DcMotorSimple.Direction.REVERSE);
     }
 

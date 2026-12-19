@@ -12,11 +12,13 @@ import org.firstinspires.ftc.teamcode.PID.PidLaunchWheel;
 @TeleOp(name="Manual Tuner", group="Linear OpMode")
 public class MultiFunctionTuner extends LinearOpMode {
 
-    // target rpms
+    /**
+     * Rpm targets for testing gains within the current system.
+     */
     public enum targets {
         Lowest(0),
-        KindaLow(1000),
-        KindaHigh(2000),
+        KindaLow(2000),
+        KindaHigh(3000),
         Highest(4000);
         final float RPM;
         targets(float RPM) {
@@ -24,41 +26,50 @@ public class MultiFunctionTuner extends LinearOpMode {
         }
     }
 
-    public enum manualTunedGains {
-        gainOne(0.14f, 0.06047f, 0.00142f);
+    /**
+     * Working tuned gains. every gain here should work on the intended system.
+     */
+    public enum manuallyTunedGains {
+        ZieglerNicholsGainOne(0.65f, 0.002863f, 51.675f);
 
         final float Kp;
         final float Ki;
         final float Kd;
 
-        manualTunedGains(float Kp, float Ki ,float Kd) {
+        manuallyTunedGains(float Kp, float Ki ,float Kd) {
             this.Kp = Kp;
             this.Ki = Ki;
             this.Kd = Kd;
         }
     }
 
-    // multi-purpose mode
+    /**
+     * Tuning test modes <br> <br>
+     *  ZieglerNichols is for the ZieglerNichols tuning method using the ultimateGain and oscillationPeriod class constants. <br> <br>
+     *  Manual tuning allows a human controller to manually edit the gains while running. <br>
+     */
     public enum mode {
         ZieglerNichols,
-        Manual;
+        Manual,
     }
-    mode currentMode = mode.Manual;
+    mode currentMode = mode.ZieglerNichols;
 
-    // ziegler nichols specific values
-    float ultimateGain = 3f;
-    float oscillationPeriod = 392.5f;
+    /**
+     * The ultimate gain, K(u) for the ZieglerNichols method tuning.
+     */
+    final float ultimateGain = 1.3f;
+
+    /**
+     * The oscillationPeriod (in ms, as all other time is) for the ZieglerNichols method tuning.
+     */
+    final float oscillationPeriod = 550f;
 
     @Override
     public void runOpMode() throws InterruptedException {
         waitForStart();
 
-        PidController PID = new PidLaunchWheel(hardwareMap, 200f, 50);
-        Telemetry telemetry1 = FtcDashboard.getInstance().getTelemetry();
-        float Proportional = 0.0001f;
-        float Integral = 0;
-        float Derivative = 0;
-        PID.gains = new Gains(0,0,0);;
+        PidController PID = new PidLaunchWheel(hardwareMap, targets.Lowest.RPM, 25);
+        PID.gains = new Gains(0.65f,0.002836f,51.675f);
 
         while (opModeIsActive()) {
 
@@ -83,20 +94,27 @@ public class MultiFunctionTuner extends LinearOpMode {
                 PID.updateTarget(targets.Highest.RPM);
             }
 
+            // allows tuning the PID values manually, NOT RECOMMENDED, but possible given time.
             if (currentMode == mode.Manual) {
-                Proportional += (0.000005f * gamepad1.left_stick_y);
-                Integral += (0.00005f * gamepad1.right_stick_y);
-                Derivative += (0.00005f * (gamepad1.left_trigger - gamepad1.right_trigger));
+                PID.gains.Kp += (0.000005f * gamepad1.left_stick_y);
+                PID.gains.Ki += (0.0000005f * gamepad1.right_stick_y);
+                PID.gains.Kd += (0.00000005f * (gamepad1.left_trigger - gamepad1.right_trigger));
 
-                PID.gains.Reconstruct(Proportional, Integral, Derivative);
-                telemetry1.addData("P", PID.gains.Kp);
-                telemetry1.addData("I", PID.gains.Ki);
-                telemetry1.addData("D", PID.gains.Kd);
+                if (PID.gains.Kp < 0f) {PID.gains.Kp = 0;}
+                if (PID.gains.Ki < 0f) {PID.gains.Ki = 0;}
+                if ( PID.gains.Kd < 0f) { PID.gains.Kd = 0;}
+
+                PID.getDashboardTelemetry().addData("P", PID.gains.Kp);
+                PID.getDashboardTelemetry().addData("I", PID.gains.Ki);
+                PID.getDashboardTelemetry().addData("D", PID.gains.Kd);
             }
+
+            // set the gains based upon the "Classic PID" calculations for P, I, and D as per https://en.wikipedia.org/wiki/Ziegler%E2%80%93Nichols_method, using the ultimateGain and oscillationPeriod class values.
             if (currentMode == mode.ZieglerNichols) {
-                /// PID.setPidForTuning(ultimateGain * 0.6f, (1.2f * ultimateGain) / oscillationPeriod, (3 * ultimateGain * oscillationPeriod) / 40);
-                PID.gains.Reconstruct(ultimateGain * 0.45f, (0.54f * ultimateGain) / oscillationPeriod, 0);
+                PID.gains.Reconstruct(ultimateGain * 0.6f, 1.2f * (ultimateGain / oscillationPeriod), 0.075f * ultimateGain * oscillationPeriod);
             }
+
+            // run the iteration function and update the dashboard telemetry.
             PID.Loop();
             PID.getDashboardTelemetry().update();
         }
