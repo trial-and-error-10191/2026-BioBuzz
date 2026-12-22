@@ -26,6 +26,8 @@ public class Launcher {
     private final float BLOCK_POSITION = 0.0f;
     // Time it takes for launch motor to actual get up to launching speed
     private final float LAUNCH_RAMPUP_TIME = 2.0f;
+    // Power needed for launch motors to successfully launch pollen/nectar
+    private final float LAUNCH_SPEED = 0.55f;
 
     public Launcher(HardwareMap hwMap, Telemetry telemetry) {
         this.telemetry = telemetry;
@@ -62,6 +64,7 @@ public class Launcher {
 
     private void startLaunching() {
         timer.reset();
+        launchMotor.setPower(LAUNCH_SPEED);
     }
 
     private void stopLaunching() {

@@ -27,7 +27,7 @@ public class PollenCollector {
     public PollenCollector(HardwareMap hwMap, Telemetry telemetry) {
         this.telemetry = telemetry;
         pollenArm = hwMap.get(CRServo.class, "pollen_arm");
-        collectionState = CollectionState.RETRACTED;
+        collectionState = CollectionState.RETRACTED;    
         timer = new ElapsedTime();
         timer.reset();
     }
