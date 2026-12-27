@@ -8,11 +8,11 @@ import org.firstinspires.ftc.teamcode.Assemblies.Robot;
 @Autonomous
 public class driveByAprilTags extends LinearOpMode {
     public void runOpMode() {
-        Robot robot = new Robot(hardwareMap, telemetry);
-        waitForStart();
-        while (opModeIsActive()) {
-            robot.turnByAprilTags('B');
-            robot.driveByAprilTags('B');
-        }
+//        Robot robot = new Robot(hardwareMap, telemetry);
+//        waitForStart();
+//        while (opModeIsActive()) {
+//            robot.turnByAprilTags('B');
+//            robot.driveByAprilTags('B');
+//        }
     }
 }
