@@ -10,7 +10,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 
 public class DriveTrain {
-    DcMotor leftFrontDrive, rightFrontDrive, leftBackDrive, rightBackDrive;
+    public DcMotor leftFrontDrive, rightFrontDrive, leftBackDrive, rightBackDrive;
     double angles = 0;
     public IMU imu = null;
     long start = System.nanoTime();
@@ -54,7 +54,7 @@ public class DriveTrain {
         leftFrontDrive.setDirection(DcMotor.Direction.REVERSE);
         leftBackDrive.setDirection(DcMotor.Direction.REVERSE);
         rightFrontDrive.setDirection(DcMotor.Direction.FORWARD);
-        rightBackDrive.setDirection(DcMotor.Direction.FORWARD);
+        rightBackDrive.setDirection(DcMotor.Direction.REVERSE);
 
         leftFrontDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         leftBackDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
@@ -73,13 +73,54 @@ public class DriveTrain {
         rightFrontDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         rightBackDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-        RevHubOrientationOnRobot.LogoFacingDirection logoDirection = RevHubOrientationOnRobot.LogoFacingDirection.LEFT;
-        RevHubOrientationOnRobot.UsbFacingDirection usbDirection = RevHubOrientationOnRobot.UsbFacingDirection.UP;
+        RevHubOrientationOnRobot.LogoFacingDirection logoDirection = RevHubOrientationOnRobot.LogoFacingDirection.UP;
+        RevHubOrientationOnRobot.UsbFacingDirection usbDirection = RevHubOrientationOnRobot.UsbFacingDirection.RIGHT;
         RevHubOrientationOnRobot orientationOnRobot = new RevHubOrientationOnRobot(logoDirection, usbDirection);
         imu = hwMap.get(IMU.class, "imu");
         imu.initialize(new IMU.Parameters(orientationOnRobot));
         this.telemetry = telemetry;
         imu.resetYaw();
+    }
+
+    public void fieldOriented(double axial, double lateral, double yaw) {
+        YawPitchRollAngles orientation = imu.getRobotYawPitchRollAngles();
+        angles = -orientation.getYaw(AngleUnit.RADIANS);
+
+        double robotForward = axial * Math.cos(angles) + lateral * Math.sin(angles);
+        double robotStrafe = lateral * Math.cos(angles) - axial * Math.sin(angles);
+        double robotTurn = yaw;
+
+        double leftFrontPower = 0;
+        double rightFrontPower = 0;
+        double leftBackPower = 0;
+        double rightBackPower = 0;
+
+        double deadzone = 0.25;
+
+        if (Math.abs(robotForward) > deadzone || Math.abs(robotStrafe) > deadzone || Math.abs(robotTurn) > deadzone) {
+            leftFrontPower = robotForward + robotStrafe + robotTurn;
+            rightFrontPower = robotForward - robotStrafe - robotTurn;
+            leftBackPower = robotForward - robotStrafe + robotTurn;
+            rightBackPower = robotForward + robotStrafe - robotTurn;
+        }
+
+        double max;
+
+        max = Math.max(Math.abs(leftFrontPower), Math.abs(rightFrontPower));
+        max = Math.max(max, Math.abs(leftBackPower));
+        max = Math.max(max, Math.abs(rightBackPower));
+
+        if (max > 1.0) {
+            leftFrontPower  /= max;
+            rightFrontPower /= max;
+            leftBackPower   /= max;
+            rightBackPower  /= max;
+        }
+        double sensitivity = 0.65;
+        leftFrontDrive.setPower(leftFrontPower * sensitivity);
+        leftBackDrive.setPower(leftBackPower * sensitivity);
+        rightFrontDrive.setPower(rightFrontPower * sensitivity);
+        rightBackDrive.setPower(rightBackPower * sensitivity);
     }
 
     public void encoderSettings() {
@@ -95,45 +136,6 @@ public class DriveTrain {
         rightFrontDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         leftBackDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         rightBackDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-    }
-
-    public void fieldOrientedAuto(double axial, double lateral, double yaw) {
-        double sensitivity = 0.65;        // initializes sensitivity
-        double max;                       // use for max power to wheels
-
-        YawPitchRollAngles orientation = imu.getRobotYawPitchRollAngles();
-        angles = -orientation.getYaw(AngleUnit.RADIANS);
-
-        double robotForward = -axial * Math.cos(angles) + lateral * Math.sin(angles);
-        double robotStrafe = lateral * Math.cos(angles) - -axial * Math.sin(angles);
-
-        double leftFrontPower = 0;
-        double rightFrontPower = 0;
-        double leftBackPower = 0;
-        double rightBackPower = 0;
-
-        leftFrontPower = robotForward + robotStrafe + yaw;
-        rightFrontPower = robotForward - robotStrafe - yaw;
-        leftBackPower = robotForward - robotStrafe + yaw;
-        rightBackPower = robotForward + robotStrafe - yaw;
-
-        // All code below this comment normalizes the values so no wheel power exceeds 100%.
-        max = Math.max(Math.abs(leftFrontPower), Math.abs(rightFrontPower));
-        max = Math.max(max, Math.abs(leftBackPower));
-        max = Math.max(max, Math.abs(rightBackPower));
-
-        if (max > 1.0) {
-            leftFrontPower /= max;
-            rightFrontPower /= max;
-            leftBackPower /= max;
-            rightBackPower /= max;
-        }
-
-        // The next four lines gives the calculated power to each motor.
-        leftFrontDrive.setPower(leftFrontPower * sensitivity);
-        rightFrontDrive.setPower(rightFrontPower * sensitivity);
-        leftBackDrive.setPower(leftBackPower * sensitivity);
-        rightBackDrive.setPower(rightBackPower * sensitivity);
     }
 
     public void driveStraight(double maxDriveSpeed,
@@ -258,6 +260,90 @@ public class DriveTrain {
         }
     }
 
+    public void moveRobot(double drive, double turn) {
+        driveSpeed = drive;     // save this value as a class member so it can be used by telemetry.
+        turnSpeed = turn;      // save this value as a class member so it can be used by telemetry.
+
+        leftFrontSpeed = drive - turn;
+        leftBackSpeed = drive - turn;
+        rightFrontSpeed = drive + turn;
+        rightBackSpeed = drive - turn;
+
+        // Scale speeds down if either one exceeds +/- 1.0;
+        double maxLeft = Math.max(Math.abs(leftFrontSpeed), Math.abs(leftBackSpeed));
+        double maxRight = Math.max(Math.abs(rightFrontSpeed), Math.abs(rightBackSpeed));
+        if (maxLeft > 1.0 || maxRight > 1.0) {
+            leftFrontSpeed /= maxLeft;
+            leftBackSpeed /= maxLeft;
+            rightFrontSpeed /= maxLeft;
+            rightBackSpeed /= maxLeft;
+        }
+        telemetry.addData("LeftFrontSpeed",leftFrontSpeed); telemetry.addData("LeftBackSpeed",leftBackSpeed); telemetry.addData("rightFrontSpeed",rightFrontSpeed); telemetry.addData("RightBackSpeed",rightBackSpeed);
+        // Wheel power for testing
+        leftFrontDrive.setPower(0.1);
+        rightFrontDrive.setPower(0.1);
+//        leftBackDrive.setPower(0.1);
+//        rightBackDrive.setPower(0.1);
+
+        // Actual wheel power that'll be used at competitions
+//        leftFrontDrive.setPower(leftSpeed * 0.85);
+//        rightFrontDrive.setPower(rightSpeed);
+//        leftBackDrive.setPower(leftSpeed);
+//        rightBackDrive.setPower(rightSpeed);
+    }
+
+    public void driveAll(double power) {
+        leftFrontDrive.setPower(power);
+        leftBackDrive.setPower(power);
+        rightFrontDrive.setPower(power);
+        rightBackDrive.setPower(power);
+    }
+
+    public double getSteeringCorrection(double desiredHeading, double proportionalGain) {
+        targetHeading = desiredHeading;  // Save for telemetry
+
+        // Determine the heading current error
+        headingError = targetHeading - getHeading();
+
+        // Normalize the error to be within +/- 180 degrees
+        while (headingError > 180) headingError -= 360;
+        while (headingError <= -180) headingError += 360;
+
+        // Multiply the error by the gain to determine the required steering correction/  Limit the result to +/- 1.0
+        return Range.clip(headingError * proportionalGain, -1, 1);
+    }
+    public void turnToHeading(double maxTurnSpeed, double heading) {
+
+        // Run getSteeringCorrection() once to pre-calculate the current error
+        getSteeringCorrection(heading, P_DRIVE_GAIN);
+
+        // keep looping while we are still active, and not on heading.
+        while ((Math.abs(headingError) > HEADING_THRESHOLD)) {
+
+            // Determine required steering to keep on heading
+            turnSpeed = getSteeringCorrection(heading, P_TURN_GAIN);
+
+            // Clip the speed to the maximum permitted value.
+            turnSpeed = Range.clip(turnSpeed, -maxTurnSpeed, maxTurnSpeed);
+
+            // Pivot in place by applying the turning correction
+            moveRobot(0, turnSpeed);
+
+            // Display drive status for the driver.
+            telemetry.addData("HeadingErr", headingError);
+            telemetry.addData("HeadingThresh",HEADING_THRESHOLD);
+            telemetry.addData("TurnSpeed",turnSpeed);
+            telemetry.update();
+        }
+
+        // Stop all motion;
+        moveRobot(0, 0);
+    }
+
+    public double getHeading() {
+        YawPitchRollAngles orientation = imu.getRobotYawPitchRollAngles();
+        return orientation.getYaw(AngleUnit.DEGREES);
+    }
     public void driveIndividual(double maxDriveSpeed,
                                 double distanceLeftFront,
                                 double distanceLeftBack,
@@ -304,56 +390,7 @@ public class DriveTrain {
             // Apply the turning correction to the current driving speed.
             moveRobot(driveSpeed, turnSpeed);
         }
-
     }
-
-    public void moveRobot(double drive, double turn) {
-        driveSpeed = drive;     // save this value as a class member so it can be used by telemetry.
-        turnSpeed = turn;      // save this value as a class member so it can be used by telemetry.
-
-        leftFrontSpeed = drive - turn;
-        leftBackSpeed = drive - turn;
-        rightFrontSpeed = drive + turn;
-        rightBackSpeed = drive - turn;
-
-        // Scale speeds down if either one exceeds +/- 1.0;
-        double maxLeft = Math.max(Math.abs(leftFrontSpeed), Math.abs(leftBackSpeed));
-        double maxRight = Math.max(Math.abs(rightFrontSpeed), Math.abs(rightBackSpeed));
-        if (maxLeft > 1.0 || maxRight > 1.0) {
-            leftFrontSpeed /= maxLeft;
-            leftBackSpeed /= maxLeft;
-            rightFrontSpeed /= maxLeft;
-            rightBackSpeed /= maxLeft;
-        }
-        telemetry.addData("LeftFrontSpeed",leftFrontSpeed); telemetry.addData("LeftBackSpeed",leftBackSpeed); telemetry.addData("rightFrontSpeed",rightFrontSpeed); telemetry.addData("RightBackSpeed",rightBackSpeed);
-        // Wheel power for testing
-        leftFrontDrive.setPower(0.1);
-        rightFrontDrive.setPower(0.1);
-//        leftBackDrive.setPower(0.1);
-//        rightBackDrive.setPower(0.1);
-
-        // Actual wheel power that'll be used at competitions
-//        leftFrontDrive.setPower(leftSpeed * 0.85);
-//        rightFrontDrive.setPower(rightSpeed);
-//        leftBackDrive.setPower(leftSpeed);
-//        rightBackDrive.setPower(rightSpeed);
-    }
-
-    public double getSteeringCorrection(double desiredHeading, double proportionalGain) {
-        targetHeading = desiredHeading;  // Save for telemetry
-
-        // Determine the heading current error
-        headingError = targetHeading - getHeading();
-
-        // Normalize the error to be within +/- 180 degrees
-        while (headingError > 180) headingError -= 360;
-        while (headingError <= -180) headingError += 360;
-
-        // Multiply the error by the gain to determine the required steering correction/  Limit the result to +/- 1.0
-        return Range.clip(headingError * proportionalGain, -1, 1);
-    }
-
-
     private void sendTelemetry(boolean straight) {
 
         if (straight) {
@@ -369,38 +406,5 @@ public class DriveTrain {
         telemetry.addData("Error  : Steer Pwr", "%5.1f : %5.1f", headingError, turnSpeed);
         telemetry.addData("Wheel Speeds LF : LB : RF : RB", "%5.2f : %5.2f : %5.2f : %5.2f", leftFrontSpeed, leftBackSpeed, rightFrontSpeed, rightBackSpeed);
         telemetry.update();
-    }
-
-    public void turnToHeading(double maxTurnSpeed, double heading) {
-
-        // Run getSteeringCorrection() once to pre-calculate the current error
-        getSteeringCorrection(heading, P_DRIVE_GAIN);
-
-        // keep looping while we are still active, and not on heading.
-        while ((Math.abs(headingError) > HEADING_THRESHOLD)) {
-
-            // Determine required steering to keep on heading
-            turnSpeed = getSteeringCorrection(heading, P_TURN_GAIN);
-
-            // Clip the speed to the maximum permitted value.
-            turnSpeed = Range.clip(turnSpeed, -maxTurnSpeed, maxTurnSpeed);
-
-            // Pivot in place by applying the turning correction
-            moveRobot(0, turnSpeed);
-
-            // Display drive status for the driver.
-            telemetry.addData("HeadingErr", headingError);
-            telemetry.addData("HeadingThresh",HEADING_THRESHOLD);
-            telemetry.addData("TurnSpeed",turnSpeed);
-            telemetry.update();
-        }
-
-        // Stop all motion;
-        moveRobot(0, 0);
-    }
-
-    public double getHeading() {
-        YawPitchRollAngles orientation = imu.getRobotYawPitchRollAngles();
-        return orientation.getYaw(AngleUnit.DEGREES);
     }
 }

@@ -59,8 +59,8 @@ public class PollinatorFieldTeleOp extends LinearOpMode {
             }
 
             if(yPressCounter%2 == 1){
-                outtakePower = -0.525;
-                if (System.nanoTime() - start >= 3E9) {
+                outtakePower = -0.7;
+                if (System.nanoTime() - start >= 4E9) {
                     pollenBlocker.setPosition(MIN_POS);
                 }
             }
@@ -89,15 +89,16 @@ public class PollinatorFieldTeleOp extends LinearOpMode {
             if (gamepad1.dpad_up) {
                 robot.driveTrain.imu.resetYaw();
             }
+            robot.driveTrain.fieldOriented(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
             if (pollenPusher.getPower() == 0 && gamepad1.x) {
                 pollenPushTimer = System.nanoTime();
             }
 
             if (gamepad1.left_trigger >= 0.05){
-                spinnyPower = -1.0; // Makes the robot spit out whenever the right trigger is held
+                spinnyPower = 1.0; // Makes the robot spit out whenever the right trigger is held
             }
             else if (gamepad1.right_trigger >= 0.05 || (outtakePower < 0 && pollenBlocker.getPosition() == MIN_POS)) {
-                spinnyPower = 1.0; // Makes the robot intake whatever is in its container while the left trigger is held
+                spinnyPower = -1.0; // Makes the robot intake whatever is in its container while the left trigger is held
             }
             else {
                 spinnyPower = 0;
@@ -107,6 +108,10 @@ public class PollinatorFieldTeleOp extends LinearOpMode {
             telemetry.addData("Intake power", spinnyPower);
             telemetry.addData("Servo power", pollenPusher.getPower());
             telemetry.addData("Timer", pollenPushTimer - System.nanoTime());
+            telemetry.addData("Left Front power", robot.driveTrain.leftFrontDrive.getPower());
+            telemetry.addData("Left Back power", robot.driveTrain.leftBackDrive.getPower());
+            telemetry.addData("Right Front power", robot.driveTrain.rightFrontDrive.getPower());
+            telemetry.addData("Right Back power", robot.driveTrain.rightBackDrive.getPower());
             telemetry.update();
             outtake_wheels.setPower(outtakePower);
             intake.setPower(spinnyPower);
